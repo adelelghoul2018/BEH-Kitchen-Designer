@@ -1,4 +1,3 @@
-
 name: Build BEH Android APK
 
 on:
@@ -14,7 +13,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project
+      - name: Extract source ZIP
         run: |
           mkdir app
           unzip -q BEH_Kitchen_Designer_Android_Source.zip -d app
@@ -24,8 +23,15 @@ jobs:
         with:
           channel: stable
 
+      - name: Create Android project
+        run: |
+          flutter create --platforms=android --project-name beh_kitchen_designer generated_app
+          cp -r app/beh_kitchen_designer/lib generated_app/
+          cp -r app/beh_kitchen_designer/assets generated_app/
+          cp app/beh_kitchen_designer/pubspec.yaml generated_app/
+
       - name: Build APK
-        working-directory: app/beh_kitchen_designer
+        working-directory: generated_app
         run: |
           flutter pub get
           flutter build apk --release
@@ -34,4 +40,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BEH-Kitchen-Designer-APK
-          path: app/beh_kitchen_designer/build/app/outputs/flutter-apk/app-release.apk
+          path: generated_app/build/app/outputs/flutter-apk/app-release.apk
