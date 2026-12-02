@@ -1,3 +1,4 @@
+
 name: Build BEH Android APK
 
 on:
@@ -13,7 +14,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract source ZIP
+      - name: Extract ZIP
         run: |
           mkdir app
           unzip -q BEH_Kitchen_Designer_Android_Source.zip -d app
@@ -27,21 +28,14 @@ jobs:
         run: |
           flutter create --platforms=android --project-name beh_kitchen_designer generated_app
           cp -r app/beh_kitchen_designer/lib generated_app/
-                - name: Create Android project
-        run: |
-          flutter create --platforms=android --project-name beh_kitchen_designer generated_app
-          cp -r app/beh_kitchen_designer/lib generated_app/
           cp app/beh_kitchen_designer/pubspec.yaml generated_app/
           if [ -d app/beh_kitchen_designer/assets ]; then
             cp -r app/beh_kitchen_designer/assets generated_app/
           fi
-          cp app/beh_kitchen_designer/pubspec.yaml generated_app/
 
       - name: Build APK
         working-directory: generated_app
-        run: |
-          flutter pub get
-          flutter build apk --release
+        run: flutter pub get && flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
