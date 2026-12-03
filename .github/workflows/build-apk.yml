@@ -29,13 +29,14 @@ jobs:
           flutter create --platforms=android --project-name beh_kitchen_designer generated_app
           cp -r app/beh_kitchen_designer/lib generated_app/
           cp app/beh_kitchen_designer/pubspec.yaml generated_app/
-          if [ -d app/beh_kitchen_designer/assets ]; then
-            cp -r app/beh_kitchen_designer/assets generated_app/
-          fi
 
       - name: Build APK
         working-directory: generated_app
-        run: flutter pub get && flutter build apk --release
+        run: |
+          flutter pub get
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL="${{ secrets.SUPABASE_URL }}" \
+            --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
